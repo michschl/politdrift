@@ -192,7 +192,7 @@ def review(
                 continue
             try:
                 if action is Action.EDIT:
-                    draft = yaml.safe_dump(dict(node), allow_unicode=True, sort_keys=False)
+                    draft = mapping_io.to_text(node)
                     text = edit_text(draft)
                     if text is None:
                         continue
