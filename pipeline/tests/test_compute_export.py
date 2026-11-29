@@ -200,9 +200,8 @@ def store() -> Store:
 def write_mappings(root: Path, items: list[AxisMapping]) -> Path:
     path = root / "mappings" / "nr" / "52.yaml"
     path.parent.mkdir(parents=True)
-    import yaml
-
-    path.write_text(yaml.safe_dump([m.model_dump(mode="json") for m in items]), encoding="utf-8")
+    # JSON is valid YAML and keeps this helper independent of the PyYAML type stubs.
+    path.write_text(json.dumps([m.model_dump(mode="json") for m in items]), encoding="utf-8")
     return root / "mappings"
 
 
