@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 from politdrift import mapping_io
 from politdrift.classify import (
@@ -195,6 +196,13 @@ def test_mapping_io_writes_no_trailing_spaces(tmp_path: Path) -> None:
     text = path.read_text(encoding="utf-8")
     assert not [line for line in text.split("\n") if line != line.rstrip()]
     assert load_file(path)[0].title == m.title
+
+
+def test_mapping_io_to_text_round_trips(tmp_path: Path) -> None:
+    node = mapping_io.to_node(to_mapping(31570, VOTE, parse_response(GOOD), "m"))
+    text = mapping_io.to_text(node)
+    assert text.startswith("vote_id: 31570\n") and "\n  - axis: wirtschaft_liberal" in text
+    assert yaml.safe_load(text) == json.loads(json.dumps(dict(node)))
 
 
 def test_review_accept_no_axis_and_edit(tmp_path: Path) -> None:
