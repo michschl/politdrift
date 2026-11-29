@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import io
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, cast
@@ -53,6 +54,13 @@ def save(path: Path, data: CommentedSeq) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as fh:
         _yaml().dump(data, fh, transform=_dedent_top_level)
+
+
+def to_text(node: CommentedMap) -> str:
+    """One mapping as YAML text in the style of the mapping files (for editing one entry)."""
+    buf = io.StringIO()
+    _yaml().dump(node, buf)
+    return "\n".join(line.rstrip() for line in buf.getvalue().split("\n"))
 
 
 def to_node(m: AxisMapping) -> CommentedMap:

@@ -15,11 +15,20 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # Majors come as separate PRs, so one breaking update cannot block the whole group.
       dev-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
       prod-minor-patch:
         dependency-type: production
         update-types: [minor, patch]
+    ignore:
+      # @sveltejs/kit 3.4 accepts typescript ^6 only (peer range). Lift when SvelteKit allows 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Types follow the Node version the project runs on (CI and engines: 22).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore
 
@@ -34,6 +43,11 @@ updates:
     directory: /infra
     schedule:
       interval: weekly
+    ignore:
+      # Stay on the nginx stable branch (even minor, e.g. 1.30.x). Odd minors are mainline.
+      # A new stable branch is adopted by hand, see docs/adr/0010-nginx-base-image.md.
+      - dependency-name: nginx
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     commit-message:
       prefix: chore
 
