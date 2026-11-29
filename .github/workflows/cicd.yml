@@ -179,6 +179,10 @@ jobs:
           load: true
           push: false
           tags: local/politdrift-web:scan
+          # New value per run: the `apk upgrade` layer is rebuilt instead of coming from the
+          # cache (it had kept Alpine packages from weeks before). Same value in the push step,
+          # so the pushed image is the scanned one.
+          build-args: APK_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Trivy image scan (blocks on HIGH/CRITICAL)
@@ -213,6 +217,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: APK_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha
       - id: attest
         name: Attest build provenance
